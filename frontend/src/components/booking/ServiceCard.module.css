@@ -1,0 +1,112 @@
+.card {
+  position: relative;
+  min-height: 245px;
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border: 1px solid rgba(18, 63, 56, 0.08);
+  border-radius: 19px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(232, 243, 239, 0.68), transparent 38%),
+    #fff;
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--motion-standard),
+    box-shadow var(--motion-standard);
+}
+
+.card:hover {
+  border-color: rgba(58, 149, 131, 0.3);
+  box-shadow: var(--shadow-md), 0 0 0 3px rgba(58, 149, 131, 0.035);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.iconWrap {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(58, 149, 131, 0.1);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #edf7f2, #e1f0e9);
+  color: var(--color-teal-700);
+}
+
+.duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border: var(--border-subtle);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.duration svg {
+  color: var(--color-teal-500);
+}
+
+.card h3 {
+  margin: 19px 0 7px;
+  color: var(--color-teal-900);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.card p {
+  max-width: 320px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.cardBottom {
+  margin-top: auto;
+  padding-top: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.price {
+  color: var(--color-teal-900);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.chooseLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-teal-700);
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.chooseLink svg {
+  transition: transform var(--motion-standard);
+}
+
+.chooseLink:hover svg {
+  transform: translateX(3px);
+}
+
+@media (max-width: 520px) {
+  .card {
+    min-height: 220px;
+    padding: 20px;
+  }
+}

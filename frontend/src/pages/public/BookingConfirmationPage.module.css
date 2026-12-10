@@ -1,0 +1,130 @@
+.page {
+  min-height: calc(100vh - 78px);
+  display: grid;
+  place-items: start center;
+  padding: 55px 20px 75px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(218, 239, 228, 0.76), transparent 49%),
+    var(--color-surface);
+}
+
+.confirmation {
+  width: min(100%, 700px);
+}
+
+.successHeading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 26px;
+  text-align: center;
+}
+
+.successIcon {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 14px;
+  border: 1px solid rgba(35, 133, 103, 0.1);
+  border-radius: 18px;
+  background: var(--color-success-surface);
+  color: var(--color-success);
+  box-shadow: var(--shadow-sm);
+}
+
+.eyebrow {
+  color: var(--color-success);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.successHeading h1,
+.missingCard h1 {
+  margin: 9px 0 8px;
+  color: var(--color-teal-900);
+  font-family: var(--font-display);
+  font-size: clamp(35px, 6vw, 48px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.successHeading p,
+.missingCard p {
+  max-width: 500px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.lookupLink {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 17px auto 0;
+  color: var(--color-teal-700);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.lookupLink:hover {
+  color: var(--color-teal-900);
+}
+
+.missingCard {
+  width: min(100%, 510px);
+  padding: 32px;
+  border: var(--border-subtle);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.missingIcon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  border-radius: 15px;
+  background: var(--color-mint-100);
+  color: var(--color-teal-700);
+}
+
+.missingCard h1 {
+  font-size: 34px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.actions > a {
+  font-size: 9px;
+}
+
+.backLink {
+  color: var(--color-teal-700);
+  font-weight: 800;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 37px 14px 52px;
+  }
+
+  .missingCard {
+    padding: 25px 19px;
+  }
+}
