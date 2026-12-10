@@ -1,0 +1,30 @@
+import api from './api'
+
+export const adminService = {
+  dashboard: () => api.get('/admin/dashboard'),
+  waitingRoom: (config) => api.get('/admin/waiting-room', config),
+  calendar: (params, config) => api.get('/admin/calendar', { ...config, params }),
+  appointments: (params) => api.get('/appointments', { params }),
+  createAppointment: (data) => api.post('/admin/appointments', data),
+  checkIn: (id) => api.patch(`/appointments/${id}/check-in`),
+  startConsultation: (id) => api.patch(`/appointments/${id}/start`),
+  completeConsultation: (id) => api.patch(`/appointments/${id}/complete`),
+  markNoShow: (id) => api.patch(`/appointments/${id}/no-show`),
+  cancelAppointment: (id) => api.patch(`/appointments/${id}/cancel`),
+  rescheduleSlots: (id, date, config) => api.get(`/appointments/${id}/available-slots`, { ...config, params: { date } }),
+  rescheduleAppointment: (id, startAt) => api.put(`/appointments/${id}`, { start_at: startAt }),
+  appointmentRequests: (page, config) => api.get('/admin/appointment-requests', { ...config, params: { page } }),
+  resolveAppointmentRequest: (id, decision, startAt) => api.patch(`/admin/appointment-requests/${id}`, {
+    decision,
+    ...(startAt ? { start_at: startAt } : {}),
+  }),
+  patients: (params) => api.get('/patients', { params }),
+  createPatient: (data) => api.post('/patients', data),
+  services: () => api.get('/admin/services'),
+  saveService: (id, data) => id ? api.put(`/admin/services/${id}`, data) : api.post('/admin/services', data),
+  workingHours: () => api.get('/admin/working-hours'),
+  saveWorkingHours: (data) => api.put('/admin/working-hours', data),
+  exceptions: () => api.get('/admin/exceptions'),
+  saveException: (id, data) => id ? api.put(`/admin/exceptions/${id}`, data) : api.post('/admin/exceptions', data),
+  deleteException: (id) => api.delete(`/admin/exceptions/${id}`),
+}

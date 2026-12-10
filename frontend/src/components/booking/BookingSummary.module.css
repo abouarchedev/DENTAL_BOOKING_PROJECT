@@ -1,0 +1,125 @@
+.summary {
+  position: sticky;
+  top: 98px;
+  align-self: start;
+  overflow: hidden;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(58, 149, 131, 0.3), transparent 40%),
+    linear-gradient(145deg, rgba(18, 63, 56, 0.98), rgba(15, 54, 48, 0.98));
+  color: white;
+  box-shadow: 0 22px 50px rgba(18, 63, 56, 0.18);
+}
+
+.summaryTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.summaryIcon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #b6e0d1;
+}
+
+.summaryMain {
+  display: grid;
+  gap: 8px;
+  padding: 22px 0 18px;
+}
+
+.summaryLabel {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.serviceName {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.serviceMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b7d0c8;
+  font-size: 9px;
+}
+
+.summaryRow {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 10px;
+}
+
+.summaryRow > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.summaryRow svg {
+  color: #93c9b5;
+}
+
+.summaryRow strong {
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.summaryTotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 9px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.summaryTotal span {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 9px;
+}
+
+.summaryTotal strong {
+  color: #d3eee2;
+  font-size: 11px;
+}
+
+.summaryNote {
+  margin: 7px 0 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 8px;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .summary {
+    position: static;
+  }
+}

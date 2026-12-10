@@ -1,0 +1,69 @@
+:root {
+  color-scheme: light;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Playfair Display", Georgia, serif;
+
+  --color-teal-900: #26392e;
+  --color-teal-700: #405a46;
+  --color-teal-500: #5b795d;
+  --color-mint-100: #ecf0e5;
+  --color-surface: #f8f8f2;
+  --color-cream: #faf7ef;
+  --color-white: #ffffff;
+  --color-ink: #17342f;
+  --color-muted: #6d7e79;
+  --color-border: rgba(18, 63, 56, 0.08);
+
+  --color-success: #238567;
+  --color-success-surface: #eaf6f0;
+  --color-warning: #a76b20;
+  --color-warning-surface: #fff5e5;
+  --color-danger: #b94a48;
+  --color-danger-surface: #fff0ed;
+  --color-info: #397c91;
+  --color-info-surface: #eaf5f8;
+
+  --shadow-xs: 0 1px 2px rgba(18, 63, 56, 0.04);
+  --shadow-sm: 0 4px 12px rgba(18, 63, 56, 0.06);
+  --shadow-md: 0 12px 32px rgba(18, 63, 56, 0.08);
+  --shadow-lg: 0 24px 64px rgba(18, 63, 56, 0.14);
+  --shadow-focus: 0 0 0 3px rgba(58, 149, 131, 0.16);
+
+  --surface-glass: rgba(255, 255, 255, 0.76);
+  --surface-glass-strong: rgba(255, 255, 255, 0.9);
+  --backdrop-glass: blur(14px) saturate(150%);
+
+  --border-subtle: 1px solid var(--color-border);
+  --border-default: 1px solid rgba(18, 63, 56, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --motion-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-standard: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-emphasized: 420ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  --teal-900: var(--color-teal-900);
+  --teal-700: var(--color-teal-700);
+  --teal-500: var(--color-teal-500);
+  --mint-100: var(--color-mint-100);
+  --cream: var(--color-cream);
+  --ink: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: #dde7e3;
+  --white: var(--color-white);
+  --shadow: var(--shadow-md);
+}

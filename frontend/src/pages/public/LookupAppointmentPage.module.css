@@ -1,0 +1,299 @@
+.page {
+  min-height: calc(100vh - 78px);
+  padding: 54px 24px 75px;
+  background:
+    radial-gradient(ellipse at 10% 12%, rgba(220, 239, 230, 0.6), transparent 35%),
+    var(--color-surface);
+}
+
+.layout {
+  width: min(100%, 1060px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 275px;
+  align-items: start;
+  gap: 23px;
+}
+
+.intro {
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--color-teal-700);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.intro > h1 {
+  margin: 10px 0 7px;
+  color: var(--color-teal-900);
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5vw, 52px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.intro > p {
+  max-width: 550px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.75;
+}
+
+.searchCard {
+  display: grid;
+  gap: 15px;
+  margin-top: 24px;
+  padding: 21px;
+  border: var(--border-subtle);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-sm);
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  color: var(--color-teal-900);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 12px;
+  border: var(--border-default);
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  transition:
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast);
+}
+
+.field textarea {
+  min-height: 83px;
+  padding: 11px 12px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--color-teal-500);
+  box-shadow: var(--shadow-focus);
+}
+
+.searchButton {
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 10px;
+}
+
+.searchButton:disabled,
+.modalActions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.privacy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: 8px;
+}
+
+.privacy svg {
+  color: var(--color-teal-500);
+}
+
+.result {
+  margin-top: 20px;
+}
+
+.helpCard {
+  position: sticky;
+  top: 100px;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(58, 149, 131, 0.26), transparent 42%),
+    var(--color-teal-900);
+  color: #fff;
+  box-shadow: 0 20px 46px rgba(18, 63, 56, 0.14);
+}
+
+.helpIcon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #b6e0d1;
+}
+
+.helpCard h2 {
+  margin: 18px 0 8px;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.helpCard p,
+.helpCard > span:last-child {
+  display: block;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 9px;
+  line-height: 1.75;
+}
+
+.helpDivider {
+  height: 1px;
+  margin: 17px 0;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.helpCard > strong {
+  display: block;
+  margin-bottom: 7px;
+  color: #fff;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.modalBackdrop {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(11, 35, 31, 0.48);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.modal {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 27px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.modalClose {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
+.modalClose:hover {
+  background: var(--color-mint-100);
+  color: var(--color-teal-900);
+}
+
+.modal h2 {
+  margin: 9px 30px 7px 0;
+  color: var(--color-teal-900);
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.modal > p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 9px;
+  line-height: 1.75;
+}
+
+.requestForm {
+  display: grid;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.modalActions > button {
+  min-height: 39px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  font-size: 9px;
+}
+
+.modalCancel {
+  border: var(--border-default);
+  background: #fff;
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+.modalCancel:hover {
+  background: var(--color-surface);
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 780px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .helpCard {
+    position: static;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 35px 14px 50px;
+  }
+
+  .searchCard {
+    padding: 16px;
+  }
+
+  .modal {
+    padding: 23px 18px;
+  }
+}

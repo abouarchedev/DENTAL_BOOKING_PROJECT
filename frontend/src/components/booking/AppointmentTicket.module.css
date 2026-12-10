@@ -1,0 +1,234 @@
+.ticket {
+  overflow: hidden;
+  border: 1px solid rgba(18, 63, 56, 0.1);
+  border-radius: 21px;
+  background: #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.ticketHeader {
+  min-height: 73px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 22px;
+  border-bottom: 1px solid rgba(18, 63, 56, 0.07);
+  background: linear-gradient(110deg, #f8fcf9, #fff);
+}
+
+.ticketBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ticketIcon,
+.detailIcon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--color-mint-100);
+  color: var(--color-teal-700);
+}
+
+.ticketBrand strong,
+.ticketBrand small {
+  display: block;
+}
+
+.ticketBrand strong {
+  color: var(--color-teal-900);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ticketBrand small {
+  margin-top: 3px;
+  color: var(--color-muted);
+  font-size: 8px;
+}
+
+.status {
+  padding: 7px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-info-surface);
+  color: var(--color-info);
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.confirmed {
+  background: var(--color-success-surface);
+  color: var(--color-success);
+}
+
+.cancelled {
+  background: var(--color-danger-surface);
+  color: var(--color-danger);
+}
+
+.completed {
+  background: var(--color-mint-100);
+  color: var(--color-teal-700);
+}
+
+.noShow {
+  background: var(--color-warning-surface);
+  color: var(--color-warning);
+}
+
+.ticketMain {
+  padding: 23px 24px 25px;
+}
+
+.referenceLabel {
+  display: block;
+  color: var(--color-muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.reference {
+  display: block;
+  margin-top: 7px;
+  color: var(--color-teal-900);
+  font-family: var(--font-sans);
+  font-size: clamp(17px, 3vw, 22px);
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  overflow-wrap: anywhere;
+}
+
+.ticketDetails {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-top: 24px;
+}
+
+.detail {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.detailIcon {
+  width: 33px;
+  height: 33px;
+  border-radius: 10px;
+}
+
+.detail > span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.detail small {
+  color: var(--color-muted);
+  font-size: 8px;
+}
+
+.detail strong {
+  color: var(--color-teal-900);
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.ticketPerforation {
+  position: relative;
+  height: 1px;
+  margin: 0 20px;
+  border-top: 1px dashed rgba(18, 63, 56, 0.2);
+}
+
+.ticketPerforation span {
+  position: absolute;
+  top: -11px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(18, 63, 56, 0.08);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.ticketPerforation span:first-child {
+  left: -32px;
+}
+
+.ticketPerforation span:last-child {
+  right: -32px;
+}
+
+.ticketFooter {
+  display: grid;
+  gap: 15px;
+  padding: 18px 24px 21px;
+  color: var(--color-muted);
+  font-size: 9px;
+  line-height: 1.65;
+}
+
+.ticketActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.changeButton,
+.cancelButton {
+  min-height: 37px;
+  padding: 0 11px;
+  border: 1px solid rgba(18, 63, 56, 0.11);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-teal-700);
+  font-size: 8px;
+  font-weight: 800;
+  transition:
+    border-color var(--motion-fast),
+    background var(--motion-fast);
+}
+
+.changeButton:hover {
+  border-color: rgba(58, 149, 131, 0.35);
+  background: var(--color-mint-100);
+}
+
+.cancelButton {
+  border-color: rgba(185, 74, 72, 0.17);
+  color: var(--color-danger);
+}
+
+.cancelButton:hover {
+  background: var(--color-danger-surface);
+}
+
+@media (max-width: 600px) {
+  .ticketHeader {
+    padding-inline: 16px;
+  }
+
+  .ticketMain {
+    padding: 20px 17px;
+  }
+
+  .ticketDetails {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .ticketFooter {
+    padding-inline: 17px;
+  }
+}
