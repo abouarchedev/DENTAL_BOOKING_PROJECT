@@ -12,9 +12,16 @@ import { getAdminError, getPagination, getRecords } from '../../utils/adminData'
 import { formatCasablancaDate, formatCasablancaTime, getCasablancaDateKey } from '../../utils/dateHelpers'
 
 export default function AppointmentsPage() {
+  const [params] = useSearchParams()
+  const [notice, setNotice] = useState('')
+  const search = (params.get('search') || '').trim().slice(0, 100)
+  return <AppointmentResults key={search} search={search} notice={notice} setNotice={setNotice} />
+}
+
+function AppointmentResults({ search, notice, setNotice }) {
   const { user } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [date, setDate] = useState(getCasablancaDateKey)
+  const [date, setDate] = useState(() => search ? '' : (searchParams.get('date') || getCasablancaDateKey()))
   const [status, setStatus] = useState('')
   const [appointments, setAppointments] = useState([])
   const [pagination, setPagination] = useState({ currentPage: 1, lastPage: 1, total: 0 })
@@ -25,16 +32,13 @@ export default function AppointmentsPage() {
   const [listError, setListError] = useState('')
   const [reload, setReload] = useState(0)
   const [creating, setCreating] = useState(false)
-  const [created, setCreated] = useState(null)
   const [moveTarget, setMoveTarget] = useState(null)
-  const [moved, setMoved] = useState(false)
   const [confirmation, setConfirmation] = useState(null)
   const actionTrigger = useRef(null)
   const heading = useRef(null)
-  const search = (searchParams.get('search') || '').trim().toLocaleLowerCase('fr')
 
   function handleCreated(appointment) {
-    setCreated(appointment)
+    setNotice(`Rendez-vous confirmé. Référence ${appointment.reference}`)
     setCreating(false)
     showAppointment(appointment)
   }
@@ -48,6 +52,7 @@ export default function AppointmentsPage() {
     if (searchParams.has('search')) {
       const nextParams = new URLSearchParams(searchParams)
       nextParams.delete('search')
+      nextParams.set('date', getCasablancaDateKey(new Date(appointment.start_at)))
       setSearchParams(nextParams, { replace: true })
     }
   }
@@ -58,6 +63,7 @@ export default function AppointmentsPage() {
     adminService.appointments({
       ...(date ? { date } : {}),
       ...(status ? { status } : {}),
+      ...(search ? { search } : {}),
       page,
     })
       .then((response) => {
@@ -75,7 +81,7 @@ export default function AppointmentsPage() {
       })
 
     return () => { active = false }
-  }, [date, status, page, reload])
+  }, [date, status, search, page, reload])
 
   const runAction = async (appointment, action) => {
     if (busyId != null) return
@@ -106,16 +112,6 @@ export default function AppointmentsPage() {
     setConfirmation({ action, appointment })
   }
 
-  const filteredAppointments = appointments.filter((appointment) => {
-    const text = [
-      appointment.patient?.first_name,
-      appointment.patient?.last_name,
-      appointment.patient?.phone,
-      appointment.service?.name,
-    ].join(' ').toLocaleLowerCase('fr')
-    return !search || text.includes(search)
-  })
-
   return (
     <div className="workspace-page">
       <div className="workspace-page-intro">
@@ -125,15 +121,14 @@ export default function AppointmentsPage() {
           <p>Consultez les visites planifiées et suivez les arrivées.</p>
         </div>
         {user?.role === 'secretary' && !creating && !moveTarget ? (
-          <button type="button" className="workspace-primary-button" onClick={() => { setCreated(null); setMoved(false); setCreating(true) }}>
+          <button type="button" className="workspace-primary-button" onClick={() => { setNotice(''); setCreating(true) }}>
             <CalendarPlus size={17} aria-hidden="true" /> Nouveau rendez-vous
           </button>
         ) : <span className="workspace-total">{pagination.total} au total</span>}
       </div>
 
       {creating && <ManualBookingForm onClose={() => setCreating(false)} onCreated={handleCreated} />}
-      {created && <Alert tone="success">Rendez-vous confirmé. Référence {created.reference}</Alert>}
-      {moved && <Alert tone="success">Le rendez-vous a été déplacé.</Alert>}
+      {notice && <Alert tone="success">{notice}</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
       <section className="workspace-panel workspace-list-panel">
         <div className="workspace-toolbar">
@@ -164,15 +159,14 @@ export default function AppointmentsPage() {
           </div>
         ) : (
           <AppointmentTable
-            appointments={filteredAppointments}
+            appointments={appointments}
             role={user?.role}
             onCheckIn={(appointment) => runAction(appointment, 'check-in')}
             onCancel={(appointment, trigger) => confirmAction('cancel', appointment, trigger)}
             onNoShow={(appointment, trigger) => confirmAction('no-show', appointment, trigger)}
             busyId={moveTarget?.id ?? busyId}
             onReschedule={(appointment) => {
-              setCreated(null)
-              setMoved(false)
+              setNotice('')
               setError('')
               setMoveTarget(appointment)
             }}
@@ -203,8 +197,7 @@ export default function AppointmentsPage() {
             <RescheduleForm key={moveTarget.id} appointment={moveTarget} onClose={() => setMoveTarget(null)} onSubmit={async (startAt) => {
               const { data } = await adminService.rescheduleAppointment(moveTarget.id, startAt)
               setMoveTarget(null)
-              setCreated(null)
-              setMoved(true)
+              setNotice('Le rendez-vous a été déplacé.')
               showAppointment(data.data)
             }} />
       </section>}

@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react'
 import { CalendarDays, CalendarRange, ChartNoAxesCombined, Clock3, Inbox, Menu, Search, Settings2, Stethoscope, UsersRound, X, LogOut } from 'lucide-react'
-import { NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { matchPath, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import Alert from '../components/common/Alert'
 import Loader from '../components/common/Loader'
@@ -24,17 +24,19 @@ export default function DashboardLayout() {
   const { user, logout } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const [menuOpen, setMenuOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   const visibleLinks = links.filter((link) => !link.role || link.role === user?.role)
   const title = visibleLinks.find((link) => link.to === location.pathname)?.label || 'Espace professionnel'
+  const showAppointmentSearch = matchPath('/admin/appointments', location.pathname)
   const search = searchParams.get('search') || ''
 
   const submitSearch = (event) => {
     event.preventDefault()
-    navigate(`/admin/appointments?search=${encodeURIComponent(search.trim())}`)
+    const query = new FormData(event.currentTarget).get('search').trim()
+    navigate(query ? `/admin/appointments?search=${encodeURIComponent(query)}` : '/admin/appointments')
     setMenuOpen(false)
   }
 
@@ -96,16 +98,20 @@ export default function DashboardLayout() {
             <span className="workspace-topbar-overline">CABINET DENTAIRE</span>
             <h1>{title}</h1>
           </div>
-          <form className="workspace-search" role="search" onSubmit={submitSearch}>
-            <Search size={17} aria-hidden="true" />
-            <input
-              aria-label="Rechercher un rendez-vous"
-              placeholder="Rechercher un patient..."
-              value={search}
-              onChange={(event) => setSearchParams({ search: event.target.value })}
-            />
-            <kbd>↵</kbd>
-          </form>
+          {showAppointmentSearch && (
+            <form className="workspace-search" role="search" onSubmit={submitSearch}>
+              <Search size={17} aria-hidden="true" />
+              <input
+                aria-label="Rechercher un rendez-vous"
+                placeholder="Rechercher un patient..."
+                key={search}
+                name="search"
+                maxLength={100}
+                defaultValue={search}
+              />
+              <kbd>↵</kbd>
+            </form>
+          )}
           <div className="workspace-user">
             <span className="workspace-role">{roleLabel(user?.role)}</span>
             <span className="workspace-user-avatar" aria-hidden="true">{(user?.name || 'U').slice(0, 1)}</span>

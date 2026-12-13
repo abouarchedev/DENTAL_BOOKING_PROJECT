@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CalendarCheck2, CalendarX2, CheckCircle2, Clock3, UserRound, UsersRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import AppointmentTable from '../../components/dashboard/AppointmentTable'
+import ActivityOverview from '../../components/dashboard/ActivityOverview'
 import StatCard from '../../components/dashboard/StatCard'
 import WaitingRoomPanel from '../../components/dashboard/WaitingRoomPanel'
 import Alert from '../../components/common/Alert'
@@ -71,6 +72,7 @@ export default function DashboardPage() {
             </section>
             <WaitingRoomPanel role={user?.role} onConsultationChanged={() => setRevision((value) => value + 1)} />
           </div>
+          <ActivityOverview date={dashboard.date} week={dashboard.week_activity} stats={dashboard.stats} />
           <div className="workspace-dashboard-grid">
             <section className="workspace-panel">
               <div className="workspace-panel-heading"><h3>Prochains rendez-vous</h3></div>

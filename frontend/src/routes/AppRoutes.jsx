@@ -7,6 +7,7 @@ import Loader from '../components/common/Loader'
 
 const StaffSession = lazy(() => import('./StaffSession'))
 const BookingPage = lazy(() => import('../pages/public/BookingPage'))
+const CareCatalogPage = lazy(() => import('../pages/public/CareCatalogPage'))
 const BookingConfirmationPage = lazy(() => import('../pages/public/BookingConfirmationPage'))
 const LookupAppointmentPage = lazy(() => import('../pages/public/LookupAppointmentPage'))
 const LoginPage = lazy(() => import('../pages/auth/LoginPage'))
@@ -25,6 +26,7 @@ export default function AppRoutes() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="soins" element={<CareCatalogPage />} />
           <Route path="booking" element={<BookingPage />} />
           <Route path="booking-confirmation" element={<BookingConfirmationPage />} />
           <Route path="lookup" element={<LookupAppointmentPage />} />

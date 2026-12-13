@@ -431,6 +431,53 @@
   gap: 17px;
 }
 
+.workspace-activity-chart,
+.workspace-activity-status {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-activity-chart {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  font-size: .75rem;
+}
+
+.workspace-activity-chart li {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.workspace-activity-track {
+  display: flex;
+  align-items: end;
+  width: min(100%, 30px);
+  height: 84px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-mint-100);
+}
+
+.workspace-activity-track span {
+  width: 100%;
+  border-radius: inherit;
+  background: var(--color-teal-700);
+}
+
+.workspace-activity-chart li[aria-current] time {
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+.workspace-activity-status li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .workspace-panel {
   min-width: 0;
   padding: 20px;
@@ -1133,6 +1180,29 @@
 .workspace-service-meta > strong {
   color: var(--color-teal-900);
   font-size: 12px;
+}
+
+.workspace-service-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.workspace-service-actions .btn {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 8px;
+  font-size: .875rem;
+}
+
+.workspace-service-remove {
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-teal-700);
+}
+
+.workspace-service-remove:hover:not(:disabled) {
+  background: var(--color-mint-100);
 }
 
 .workspace-week-controls {

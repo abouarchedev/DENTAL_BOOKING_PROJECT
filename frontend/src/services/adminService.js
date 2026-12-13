@@ -21,6 +21,7 @@ export const adminService = {
   patients: (params) => api.get('/patients', { params }),
   createPatient: (data) => api.post('/patients', data),
   services: () => api.get('/admin/services'),
+  removeService: (id) => api.delete(`/admin/services/${id}`),
   saveService: (id, data) => id ? api.put(`/admin/services/${id}`, data) : api.post('/admin/services', data),
   workingHours: () => api.get('/admin/working-hours'),
   saveWorkingHours: (data) => api.put('/admin/working-hours', data),

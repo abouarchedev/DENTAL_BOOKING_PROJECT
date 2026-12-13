@@ -6,7 +6,7 @@ import styles from './PublicLayout.module.css'
 
 const navigation = [
   { label: 'Accueil', to: '/' },
-  { label: 'Nos soins', to: '/booking' },
+  { label: 'Nos soins', to: '/soins' },
   { label: 'Mon rendez-vous', to: '/lookup' },
 ]
 const currentYear = new Date().getFullYear()

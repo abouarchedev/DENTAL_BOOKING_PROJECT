@@ -16,7 +16,7 @@ class ServiceController extends Controller
         $services = Service::query()
             ->where('is_active', true)
             ->orderBy('name')
-            ->get(['id', 'name', 'description', 'duration_minutes', 'price']);
+            ->get(['id', 'name', 'category', 'description', 'duration_minutes', 'price']);
 
         return response()->json($services);
     }
@@ -25,7 +25,7 @@ class ServiceController extends Controller
     {
         $services = Service::query()
             ->orderBy('name')
-            ->get(['id', 'name', 'description', 'duration_minutes', 'price', 'is_active']);
+            ->get(['id', 'name', 'category', 'description', 'duration_minutes', 'price', 'is_active']);
 
         return response()->json($services);
     }

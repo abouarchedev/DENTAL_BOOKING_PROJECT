@@ -107,9 +107,38 @@ class DashboardController extends Controller
                 'no_show_today' => (int) ($counts['no_show'] ?? 0),
                 'total_patients' => Patient::query()->count(),
             ],
+            'week_activity' => $this->weekActivity($today),
             'today_appointments' => AppointmentResource::collection($todayAppointments)->resolve($request),
             'upcoming_appointments' => AppointmentResource::collection($upcoming)->resolve($request),
             'recent_patients' => $recentPatients,
         ]);
+    }
+
+    private function weekActivity(CarbonImmutable $today): array
+    {
+        $start = $today->startOfWeek(CarbonImmutable::MONDAY);
+        $end = $start->addDays(7);
+        $query = Appointment::query()
+            ->where('start_at', '>=', $start->utc()->toDateTimeString())
+            ->where('start_at', '<', $end->utc()->toDateTimeString());
+
+        $dates = [];
+        for ($day = 0; $day < 7; $day++) {
+            $date = $start->addDays($day);
+            $dates[$day] = $date->toDateString();
+            $query->selectRaw("COUNT(CASE WHEN start_at >= ? AND start_at < ? THEN 1 END) AS day_{$day}", [
+                $date->utc()->toDateTimeString(),
+                $date->addDay()->utc()->toDateTimeString(),
+            ]);
+        }
+
+        $counts = $query->toBase()->first();
+
+        $activity = [];
+        foreach ($dates as $day => $date) {
+            $activity[] = ['date' => $date, 'total' => (int) $counts->{"day_{$day}"}];
+        }
+
+        return $activity;
     }
 }

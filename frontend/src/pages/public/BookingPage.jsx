@@ -21,6 +21,7 @@ import TimeSlotGrid from '../../components/booking/TimeSlotGrid'
 import { bookingService } from '../../services/bookingService'
 import useAvailableSlots from '../../hooks/useAvailableSlots'
 import { getCasablancaDateKey } from '../../utils/dateHelpers'
+import { formatServicePrice, groupServices, serviceCategory } from '../../utils/serviceCatalog'
 import styles from './BookingPage.module.css'
 
 const steps = ['Soin', 'Date', 'Créneau', 'Vos infos']
@@ -45,6 +46,7 @@ export default function BookingPage() {
   const [services, setServices] = useState([])
   const [servicesLoading, setServicesLoading] = useState(true)
   const [servicesError, setServicesError] = useState('')
+  const [category, setCategory] = useState(null)
   const [selectedServiceId, setSelectedServiceId] = useState('')
   const [date, setDate] = useState('')
   const [selectedSlot, setSelectedSlot] = useState(null)
@@ -69,7 +71,10 @@ export default function BookingPage() {
           String(service.id) === requestedService
           || normalizeServiceName(service.name) === normalizeServiceName(requestedService)
         ))
-        if (requested) setSelectedServiceId(String(requested.id))
+        if (requested) {
+          setSelectedServiceId(String(requested.id))
+          setCategory(serviceCategory(requested))
+        }
       })
       .catch((error) => {
         if (active) {
@@ -87,6 +92,9 @@ export default function BookingPage() {
     () => services.find((service) => String(service.id) === selectedServiceId) || null,
     [services, selectedServiceId],
   )
+  const serviceGroups = groupServices(services)
+  const activeCategory = category ?? serviceGroups[0]?.name ?? ''
+  const visibleGroups = serviceGroups.filter((group) => !activeCategory || group.name === activeCategory)
 
   const canContinue = [
     Boolean(selectedService),
@@ -217,30 +225,48 @@ export default function BookingPage() {
                       </div>
                     )}
                     {!servicesLoading && services.length > 0 && (
-                      <div className={styles.serviceGrid}>
-                        {services.map((service, index) => {
-                          const Icon = serviceIcons[index % serviceIcons.length]
-                          const selected = String(service.id) === selectedServiceId
-                          return (
-                            <button
-                              className={`${styles.serviceOption} ${selected ? styles.serviceSelected : ''}`}
-                              type="button"
-                              key={service.id}
-                              aria-pressed={selected}
-                              onClick={() => handleServiceSelect(service.id)}
-                            >
-                              {selected && <span className={styles.selectedCheck}><Check size={12} /></span>}
-                              <span className={styles.serviceIcon}><Icon size={20} /></span>
-                              <strong>{service.name}</strong>
-                              <span className={styles.serviceDescription}>{service.description || 'Un soin adapté à vos besoins.'}</span>
-                              <span className={styles.serviceMeta}>
-                                <span><Clock3 size={13} /> {service.duration_minutes} min</span>
-                                <span>{service.price} MAD</span>
-                              </span>
-                            </button>
-                          )
-                        })}
-                      </div>
+                      <>
+                        <label className={styles.serviceFilter}>
+                          Catégorie de soin
+                          <select value={activeCategory} onChange={(event) => {
+                            const next = event.target.value
+                            setCategory(next)
+                            if (selectedService && next && serviceCategory(selectedService) !== next) handleServiceSelect('')
+                          }}>
+                            <option value="">Toutes les catégories</option>
+                            {serviceGroups.map((group) => <option key={group.name} value={group.name}>{group.name} ({group.services.length})</option>)}
+                          </select>
+                        </label>
+                        {visibleGroups.map((group) => (
+                          <div className={styles.serviceCategory} key={group.name}>
+                            {!activeCategory && <h3>{group.name}</h3>}
+                            <div className={styles.serviceGrid}>
+                              {group.services.map((service, index) => {
+                                const Icon = serviceIcons[index % serviceIcons.length]
+                                const selected = String(service.id) === selectedServiceId
+                                return (
+                                  <button
+                                    className={`${styles.serviceOption} ${selected ? styles.serviceSelected : ''}`}
+                                    type="button"
+                                    key={service.id}
+                                    aria-pressed={selected}
+                                    onClick={() => handleServiceSelect(service.id)}
+                                  >
+                                    {selected && <span className={styles.selectedCheck}><Check size={12} /></span>}
+                                    <span className={styles.serviceIcon}><Icon size={20} /></span>
+                                    <strong>{service.name}</strong>
+                                    {service.description && <span className={styles.serviceDescription}>{service.description}</span>}
+                                    <span className={styles.serviceMeta}>
+                                      <span><Clock3 size={13} /> {service.duration_minutes} min</span>
+                                      <span>{formatServicePrice(service.price)}</span>
+                                    </span>
+                                  </button>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        ))}
+                      </>
                     )}
                   </section>
                 )}

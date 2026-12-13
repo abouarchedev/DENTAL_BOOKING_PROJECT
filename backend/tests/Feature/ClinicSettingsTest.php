@@ -69,6 +69,47 @@ class ClinicSettingsTest extends TestCase
         $this->getJson($this->slotsUrl($service))->assertOk()->assertJsonMissing(['start_at' => $this->time('11:00')]);
     }
 
+    public function test_removing_a_service_keeps_existing_appointments(): void
+    {
+        $this->actingAs($this->dentist, 'web');
+        $service = $this->createService();
+        $url = "/api/admin/services/{$service}";
+        $this->putJson('/api/admin/working-hours', $this->hours())->assertOk();
+        $appointment = $this->book($service, '09:00');
+
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($this->secretary, 'web');
+        $this->deleteJson($url)->assertForbidden();
+        $this->getJson('/api/services')->assertJsonPath('0.id', $service);
+
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($this->dentist, 'web');
+        $this->deleteJson($url)->assertNoContent();
+        $this->getJson('/api/services')->assertExactJson([]);
+        $this->getJson('/api/admin/services')->assertJsonPath('0.is_active', false);
+        $this->assertDatabaseHas('appointments', ['id' => $appointment->id, 'service_id' => $service, 'status' => 'confirmed']);
+    }
+
+    public function test_dashboard_counts_the_casablanca_week_including_empty_days(): void
+    {
+        $this->actingAs($this->dentist, 'web');
+        $service = $this->createService();
+        $this->putJson('/api/admin/working-hours', $this->hours())->assertOk();
+        $appointment = $this->book($service, '09:00');
+        $nextWeek = $appointment->replicate(['reference']);
+        $nextWeek->reference = 'outside-dashboard-week';
+        $nextWeek->start_at = $appointment->start_at->addWeek();
+        $nextWeek->end_at = $appointment->end_at->addWeek();
+        $nextWeek->save();
+
+        $this->getJson('/api/admin/dashboard')->assertOk()
+            ->assertJsonPath('stats.appointments_today', 0)
+            ->assertJsonCount(7, 'week_activity')
+            ->assertJsonPath('week_activity.0', ['date' => '2026-12-07', 'total' => 0])
+            ->assertJsonPath('week_activity.5', ['date' => self::SATURDAY, 'total' => 1])
+            ->assertJsonPath('week_activity.6', ['date' => '2026-12-13', 'total' => 0]);
+    }
+
     public function test_exception_edits_validate_both_dates_and_keep_confirmed_bookings(): void
     {
         $this->actingAs($this->dentist, 'web');

@@ -15,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 use App\Http\Resources\AppointmentResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Support\PhoneNumber;
 
 
 class AppointmentController extends Controller
@@ -160,6 +161,7 @@ private function findPublicAppointment(array $data, bool $lock = false): ?Appoin
     $filters = $request->validate([
         'date' => ['sometimes', 'required', 'date_format:Y-m-d'],
         'status' => ['sometimes', 'required', 'in:confirmed,cancelled,completed,no_show'],
+        'search' => ['sometimes', 'required', 'string', 'max:100'],
     ]);
 
     $query = Appointment::query()
@@ -176,6 +178,28 @@ private function findPublicAppointment(array $data, bool $lock = false): ?Appoin
 
     if (isset($filters['status'])) {
         $query->where('status', $filters['status']);
+    }
+
+    if (isset($filters['search'])) {
+        $search = $filters['search'];
+        $pattern = static fn (string $text): string => '%'.strtr($text, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+        $terms = preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY);
+
+        $query->where(function ($matches) use ($search, $terms, $pattern): void {
+            $matches->whereHas('patient', function ($patient) use ($search, $terms, $pattern): void {
+                $patient->where(function ($name) use ($terms, $pattern): void {
+                    foreach ($terms as $term) {
+                        $name->where(fn ($part) => $part
+                            ->whereRaw("first_name LIKE ? ESCAPE '!'", [$pattern($term)])
+                            ->orWhereRaw("last_name LIKE ? ESCAPE '!'", [$pattern($term)]));
+                    }
+                })->orWhereRaw("phone LIKE ? ESCAPE '!'", [$pattern($search)]);
+                $normalized = PhoneNumber::normalize($search);
+                if ($normalized !== $search && str_starts_with($normalized, '+')) {
+                    $patient->orWhere('phone', $normalized);
+                }
+            })->orWhereHas('service', fn ($service) => $service->whereRaw("name LIKE ? ESCAPE '!'", [$pattern($search)]));
+        });
     }
 
     return AppointmentResource::collection(

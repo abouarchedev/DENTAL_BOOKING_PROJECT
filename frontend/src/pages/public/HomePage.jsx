@@ -1,27 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Play } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import styles from './HomePage.module.css'
 
-const HomeServices = lazy(() => import('../../components/booking/HomeServices'))
-
-function ClinicFilm({ poster, title, source }) {
-  const [playing, setPlaying] = useState(false)
-
-  return (
-    <figure className={styles.film}>
-      {playing ? (
-        <video aria-label={title} poster={poster} src={source} controls autoPlay playsInline muted preload="metadata" />
-      ) : (
-        <button type="button" className={styles.filmButton} onClick={() => setPlaying(true)} aria-label={`Lire la vidéo : ${title}`}>
-          <img src={poster} alt="" loading="lazy" decoding="async" width="900" height="600" />
-          <span><Play size={15} aria-hidden="true" /> Lire la vidéo</span>
-        </button>
-      )}
-      <figcaption>{title} · Visuel d’illustration</figcaption>
-    </figure>
-  )
-}
+const CareCatalog = lazy(() => import('../../components/booking/CareCatalog'))
 
 export default function HomePage() {
   const catalog = useRef(null)
@@ -63,28 +45,19 @@ export default function HomePage() {
 
       <section ref={catalog} id="soins" className={styles.section} aria-labelledby="care-title">
         <div className={styles.sectionHeader}>
-          <h2 id="care-title">Les soins du cabinet</h2>
-          <Link className={styles.textLink} to="/booking">Réserver un soin <ArrowUpRight size={18} aria-hidden="true" /></Link>
+          <div>
+            <h2 id="care-title">Les soins du cabinet</h2>
+            <p className={styles.careIntro}>Choisissez un soin courant ou explorez le catalogue complet.</p>
+          </div>
+          <Link className={styles.catalogLink} to="/soins">Voir tous les soins <ArrowUpRight size={18} aria-hidden="true" /></Link>
         </div>
         {showServices && (
           <Suspense fallback={<p className={styles.catalogStatus} role="status">Chargement des soins…</p>}>
-            <HomeServices />
+            <CareCatalog featured />
           </Suspense>
         )}
       </section>
 
-      <section className={styles.clinic} aria-labelledby="clinic-title">
-        <div className={styles.section}>
-          <div className={styles.sectionHeader}>
-            <h2 id="clinic-title">Votre visite <em>au cabinet.</em></h2>
-            <span className={styles.clinicLocation}><MapPin size={17} aria-hidden="true" /> Casablanca, Maroc</span>
-          </div>
-          <div className={styles.filmGrid}>
-            <ClinicFilm poster="/clinic/reception.webp" source="/clinic/reception.mp4" title="L’espace d’accueil" />
-            <ClinicFilm poster="/clinic/consultation.webp" source="/clinic/consultation.mp4" title="Un moment de consultation" />
-          </div>
-        </div>
-      </section>
     </main>
   )
 }
