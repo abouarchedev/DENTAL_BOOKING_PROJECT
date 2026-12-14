@@ -9,15 +9,16 @@ import '../styles/dashboard.css'
 const links = [
   { label: 'Vue d’ensemble', to: '/admin', icon: ChartNoAxesCombined },
   { label: 'Rendez-vous', to: '/admin/appointments', icon: CalendarDays },
-  { label: 'Demandes', to: '/admin/appointment-requests', icon: Inbox, role: 'secretary' },
+  { label: 'Demandes', to: '/admin/appointment-requests', icon: Inbox, roles: ['secretary', 'admin'] },
   { label: 'Patients', to: '/admin/patients', icon: UsersRound },
-  { label: 'Services', to: '/admin/services', icon: Stethoscope, role: 'dentist' },
+  { label: 'Services', to: '/admin/services', icon: Stethoscope, roles: ['dentist', 'admin'] },
   { label: 'Planning', to: '/admin/planning', icon: CalendarRange },
-  { label: 'Horaires', to: '/admin/schedule-settings', icon: Clock3, role: 'dentist' },
+  { label: 'Horaires', to: '/admin/schedule-settings', icon: Clock3, roles: ['dentist', 'admin'] },
+  { label: 'Comptes', to: '/admin/users', icon: Settings2, roles: ['admin'] },
 ]
 
 function roleLabel(role) {
-  return role === 'dentist' ? 'Dentiste' : 'Secrétaire'
+  return { dentist: 'Dentiste', secretary: 'Secrétaire', admin: 'Administration' }[role] ?? ''
 }
 
 export default function DashboardLayout() {
@@ -28,7 +29,7 @@ export default function DashboardLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
-  const visibleLinks = links.filter((link) => !link.role || link.role === user?.role)
+  const visibleLinks = links.filter((link) => !link.roles || link.roles.includes(user?.role))
   const title = visibleLinks.find((link) => link.to === location.pathname)?.label || 'Espace professionnel'
   const showAppointmentSearch = matchPath('/admin/appointments', location.pathname)
   const search = searchParams.get('search') || ''
@@ -115,7 +116,7 @@ export default function DashboardLayout() {
           <div className="workspace-user">
             <span className="workspace-role">{roleLabel(user?.role)}</span>
             <span className="workspace-user-avatar" aria-hidden="true">{(user?.name || 'U').slice(0, 1)}</span>
-            <span className="workspace-user-name">{user?.name || 'Utilisateur'}</span>
+            <NavLink className="workspace-user-name" to="/profile">{user?.name || 'Mon profil'}</NavLink>
             <button className="workspace-logout" type="button" aria-label="Se déconnecter" title="Se déconnecter" disabled={loggingOut} onClick={handleLogout}>
               <LogOut size={18} />
             </button>

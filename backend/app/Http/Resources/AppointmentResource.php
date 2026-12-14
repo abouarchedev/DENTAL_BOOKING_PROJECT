@@ -13,6 +13,12 @@ class AppointmentResource extends JsonResource
             'id' => $this->id,
             'reference' => $this->reference,
             'status' => $this->status,
+            'has_pending_change' => $this->whenHas('has_pending_change'),
+            'can_request_change' => $this->whenHas('has_pending_change', fn () => ! $this->has_pending_change
+                && $this->status === 'confirmed'
+                && $this->checked_in_at === null
+                && $this->consultation_started_at === null
+                && $this->start_at->isFuture()),
             'booking_source' => $this->booking_source,
             'duration_minutes' => $this->duration_minutes,
             'start_at' => $this->start_at
@@ -30,6 +36,9 @@ class AppointmentResource extends JsonResource
             ),
             'service' => $this->whenLoaded('service', fn () =>
                 $this->service->only(['id', 'name'])
+            ),
+            'dentist' => $this->whenLoaded('dentist', fn () =>
+                $this->dentist->only(['id', 'name'])
             ),
             'notes' => $this->when(
                 $this->resource->relationLoaded('statusHistory'),

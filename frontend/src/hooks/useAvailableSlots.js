@@ -2,10 +2,10 @@ import axios from 'axios'
 import { useCallback, useEffect, useState } from 'react'
 import { bookingService } from '../services/bookingService'
 
-export default function useAvailableSlots(serviceId, date) {
+export default function useAvailableSlots(serviceId, date, dentistId) {
   const [requestNumber, setRequestNumber] = useState(0)
   const [state, setState] = useState(null)
-  const requestKey = `${serviceId || ''}:${date || ''}:${requestNumber}`
+  const requestKey = `${serviceId || ''}:${date || ''}:${dentistId || ''}:${requestNumber}`
 
   useEffect(() => {
     if (!serviceId || !date) return undefined
@@ -13,7 +13,7 @@ export default function useAvailableSlots(serviceId, date) {
     const controller = new AbortController()
 
     bookingService.slots(
-      { service_id: Number(serviceId), date },
+      { service_id: Number(serviceId), date, dentist_id: dentistId || undefined },
       { signal: controller.signal },
     )
       .then((response) => {
@@ -32,7 +32,7 @@ export default function useAvailableSlots(serviceId, date) {
       })
 
     return () => controller.abort()
-  }, [serviceId, date, requestKey])
+  }, [serviceId, date, dentistId, requestKey])
 
   const refresh = useCallback(() => setRequestNumber((number) => number + 1), [])
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\AppointmentResource;
 use App\Models\Appointment;
 use App\Models\Patient;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,6 +30,7 @@ class DashboardController extends Controller
     $end = $start->addDays($view === 'week' ? 7 : 1);
 
     $appointmentsByDate = Appointment::query()
+        ->visibleTo($request->user())
         ->where('start_at', '>=', $start->utc()->toDateTimeString())
         ->where('start_at', '<', $end->utc()->toDateTimeString())
         ->with(['patient:id,first_name,last_name,phone', 'service:id,name'])
@@ -66,6 +68,7 @@ class DashboardController extends Controller
         $tomorrow = $today->addDay();
 
         $todayQuery = Appointment::query()
+            ->visibleTo($request->user())
             ->where('start_at', '>=', $today->utc()->toDateTimeString())
             ->where('start_at', '<', $tomorrow->utc()->toDateTimeString());
 
@@ -83,6 +86,7 @@ class DashboardController extends Controller
             ->get();
 
         $upcoming = Appointment::query()
+            ->visibleTo($request->user())
             ->where('status', 'confirmed')
             ->where('start_at', '>=', $now->utc()->toDateTimeString())
             ->with($relations)
@@ -91,7 +95,11 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        $recentPatients = Patient::query()
+        $patientQuery = Patient::query();
+        if ($request->user()->role === 'dentist') {
+            $patientQuery->whereHas('appointments', fn ($appointments) => $appointments->visibleTo($request->user()));
+        }
+        $recentPatients = (clone $patientQuery)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->limit(5)
@@ -105,20 +113,22 @@ class DashboardController extends Controller
                 'completed_today' => (int) ($counts['completed'] ?? 0),
                 'cancelled_today' => (int) ($counts['cancelled'] ?? 0),
                 'no_show_today' => (int) ($counts['no_show'] ?? 0),
-                'total_patients' => Patient::query()->count(),
+                'total_patients' => $patientQuery->count(),
+                'total_dentists' => User::where('role', 'dentist')->where('is_active', true)->count(),
             ],
-            'week_activity' => $this->weekActivity($today),
+            'week_activity' => $this->weekActivity($today, $request->user()),
             'today_appointments' => AppointmentResource::collection($todayAppointments)->resolve($request),
             'upcoming_appointments' => AppointmentResource::collection($upcoming)->resolve($request),
             'recent_patients' => $recentPatients,
         ]);
     }
 
-    private function weekActivity(CarbonImmutable $today): array
+    private function weekActivity(CarbonImmutable $today, User $user): array
     {
         $start = $today->startOfWeek(CarbonImmutable::MONDAY);
         $end = $start->addDays(7);
         $query = Appointment::query()
+            ->visibleTo($user)
             ->where('start_at', '>=', $start->utc()->toDateTimeString())
             ->where('start_at', '<', $end->utc()->toDateTimeString());
 

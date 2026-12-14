@@ -4,14 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Services\BookingService;
+use App\Services\AppointmentChangeService;
 use Illuminate\Http\JsonResponse;
 use App\Http\Requests\StoreManualAppointmentRequest;
 use App\Http\Requests\LookupAppointmentRequest;
 use App\Models\Appointment;
 use App\Http\Requests\SubmitAppointmentChangeRequest;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use App\Http\Resources\AppointmentResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -24,11 +23,17 @@ class AppointmentController extends Controller
         StoreAppointmentRequest $request,
         BookingService $booking,
     ): JsonResponse {
-        $appointment = $booking->bookOnline($request->validated());
+        $user = $request->user();
+        $patient = $user?->role === 'patient' && $user->is_active
+            ? $user->patient()->firstOrFail()
+            : null;
+        $appointment = $booking->bookOnline($request->validated(), $patient);
+        $appointment->load('dentist:id,name');
 
         return response()->json([
             'reference' => $appointment->reference,
             'status' => $appointment->status,
+            'dentist' => $appointment->dentist->only(['id', 'name']),
             'start_at' => $appointment->start_at
                 ->setTimezone('Africa/Casablanca')->toIso8601String(),
             'end_at' => $appointment->end_at
@@ -78,65 +83,32 @@ $appointment->load('service:id,name');
             ->setTimezone('Africa/Casablanca')->toIso8601String(),
     ], 200, $headers);
 }
-    public function requestCancellation(SubmitAppointmentChangeRequest $request): JsonResponse
-{
-    return $this->submitChangeRequest($request->validated(), 'cancellation');
-}
+    public function requestCancellation(SubmitAppointmentChangeRequest $request, AppointmentChangeService $changes): JsonResponse
+    {
+        return $this->submitChangeRequest($request->validated(), 'cancellation', $changes);
+    }
 
-public function requestReschedule(SubmitAppointmentChangeRequest $request): JsonResponse
-{
-    return $this->submitChangeRequest($request->validated(), 'reschedule');
-}
+    public function requestReschedule(SubmitAppointmentChangeRequest $request, AppointmentChangeService $changes): JsonResponse
+    {
+        return $this->submitChangeRequest($request->validated(), 'reschedule', $changes);
+    }
 
-private function submitChangeRequest(array $data, string $type): JsonResponse
-{
-    $requestedStart = isset($data['requested_start_at'])
-        ? CarbonImmutable::parse($data['requested_start_at'])->utc()
-        : null;
-
-    return DB::transaction(function () use ($data, $type, $requestedStart): JsonResponse {
-        $appointment = $this->findPublicAppointment($data, lock: true);
+    private function submitChangeRequest(array $data, string $type, AppointmentChangeService $changes): JsonResponse
+    {
         $headers = ['Cache-Control' => 'private, no-store'];
 
-        if ($appointment === null) {
-            return response()->json([
-                'message' => 'Rendez-vous introuvable.',
-            ], 404, $headers);
+        try {
+            $result = $changes->submitRequest(
+                fn () => $this->findPublicAppointment($data, lock: true),
+                $type,
+                $data,
+            );
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+            return response()->json(['message' => $exception->getMessage()], $exception->getStatusCode(), $headers);
         }
 
-        $now = CarbonImmutable::now('UTC');
-
-        if ($appointment->status !== 'confirmed' || $appointment->start_at->lte($now)) {
-            return response()->json([
-                'message' => 'Ce rendez-vous ne peut plus faire l’objet d’une demande.',
-            ], 409, $headers);
-        }
-
-        if ($requestedStart?->lte($now)) {
-            throw ValidationException::withMessages([
-                'requested_start_at' => 'La date proposée doit être dans le futur.',
-            ]);
-        }
-
-        if ($appointment->changeRequests()->where('status', 'pending')->exists()) {
-            return response()->json([
-                'message' => 'Une demande est déjà en cours pour ce rendez-vous.',
-            ], 409, $headers);
-        }
-
-        $changeRequest = $appointment->changeRequests()->create([
-            'type' => $type,
-            'status' => 'pending',
-            'requested_start_at' => $requestedStart,
-            'reason' => $data['reason'] ?? null,
-        ]);
-
-        return response()->json([
-            'type' => $changeRequest->type,
-            'status' => $changeRequest->status,
-        ], 201, $headers);
-    }, 3);
-}
+        return response()->json($result, 201, $headers);
+    }
 
 private function findPublicAppointment(array $data, bool $lock = false): ?Appointment
 {
@@ -165,6 +137,7 @@ private function findPublicAppointment(array $data, bool $lock = false): ?Appoin
     ]);
 
     $query = Appointment::query()
+        ->visibleTo($request->user())
         ->with(['patient:id,first_name,last_name,phone', 'service:id,name'])
         ->orderBy('start_at')
         ->orderBy('id');
@@ -207,8 +180,9 @@ private function findPublicAppointment(array $data, bool $lock = false): ?Appoin
     );
 }
 
-public function show(Appointment $appointment): AppointmentResource
+public function show(Request $request, Appointment $appointment): AppointmentResource
 {
+    abort_unless(Appointment::visibleTo($request->user())->whereKey($appointment->id)->exists(), 404);
     $appointment->load([
         'patient:id,first_name,last_name,phone',
         'service:id,name',

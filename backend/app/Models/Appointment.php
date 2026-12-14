@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'patient_id',
     'service_id',
     'created_by',
+    'dentist_id',
     'start_at',
     'end_at',
     'duration_minutes',
@@ -21,6 +24,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Appointment extends Model
 {
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        if ($user->role === 'dentist') {
+            $query->where('dentist_id', $user->id);
+        }
+    }
+
+    public function dentist(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dentist_id');
+    }
+
     protected function casts(): array
     {
         return [

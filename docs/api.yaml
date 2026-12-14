@@ -1,0 +1,158 @@
+openapi: 3.1.0
+info:
+  title: Dental Booking API
+  version: 1.0.0
+  description: Public booking and patient account endpoints. Browser clients acquire a Sanctum CSRF cookie before state-changing requests.
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /sanctum/csrf-cookie:
+    get:
+      summary: Establish the browser session and CSRF cookie
+      responses:
+        '204':
+          description: Cookies issued
+  /api/register:
+    post:
+      summary: Create a patient account and start a session
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [first_name, last_name, email, phone, password, password_confirmation]
+              properties:
+                first_name: { type: string, maxLength: 100 }
+                last_name: { type: string, maxLength: 100 }
+                email: { type: string, format: email }
+                phone: { type: string }
+                password: { type: string, format: password, minLength: 12 }
+                password_confirmation: { type: string, format: password }
+      responses:
+        '201': { description: Patient account created }
+        '422': { description: Validation failed }
+        '429': { description: Rate limit exceeded }
+  /api/login:
+    post:
+      summary: Start an authenticated session
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200': { description: Authenticated user's account }
+        '422': { description: Invalid credentials }
+        '429': { description: Rate limit exceeded }
+  /api/logout:
+    post:
+      summary: Invalidate the current session
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204': { description: Session invalidated }
+        '401': { description: Authentication required }
+  /api/user:
+    get:
+      summary: Read the current account
+      security:
+        - sessionCookie: []
+      responses:
+        '200': { description: Current account identity and role }
+        '401': { description: Authentication required }
+  /api/me/appointments:
+    get:
+      summary: List appointments belonging to the signed-in patient
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: Paginated appointment resources }
+        '401': { description: Authentication required }
+        '403': { description: Active patient role required }
+  /api/services:
+    get:
+      summary: List active services
+      responses:
+        '200': { description: Active service catalog }
+  /api/dentists:
+    get:
+      summary: List bookable dentists
+      responses:
+        '200': { description: Active dentist identifiers and public display names }
+  /api/clinic/opening-hours:
+    get:
+      summary: Read the weekly clinic opening hours
+      responses:
+        '200': { description: Clinic hours by ISO weekday }
+  /api/available-slots:
+    get:
+      summary: Calculate current available slots in Africa/Casablanca
+      parameters:
+        - name: service_id
+          in: query
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - name: date
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: dentist_id
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: Available slots with local start and end offsets }
+        '422': { description: Validation failed }
+  /api/appointments:
+    post:
+      summary: Book an available appointment
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [service_id, start_at, first_name, last_name, phone]
+              properties:
+                service_id: { type: integer, minimum: 1 }
+                dentist_id: { type: [integer, 'null'], minimum: 1 }
+                start_at: { type: string, format: date-time }
+                first_name: { type: string, maxLength: 100 }
+                last_name: { type: string, maxLength: 100 }
+                phone: { type: string }
+                email: { type: [string, 'null'], format: email }
+      responses:
+        '201': { description: Booking reference, status, start and end }
+        '409': { description: Slot no longer available }
+        '422': { description: Validation failed }
+        '429': { description: Rate limit exceeded }
+components:
+  parameters:
+    CsrfToken:
+      name: X-XSRF-TOKEN
+      in: header
+      description: URL-decoded value of the XSRF-TOKEN cookie for stateful browser requests
+      schema: { type: string }
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: laravel-session
+      description: Laravel session cookie. Its name follows the configured SESSION_COOKIE value.
