@@ -14,7 +14,7 @@ const featuredCare = [
 
 function CareCard({ service, thumbnail }) {
   return (
-    <Link className={styles.card} to={`/booking?service=${service.id}`}>
+    <Link className={styles.card} to={`/soins/${service.id}`}>
       {thumbnail && <img className={styles.thumbnail} src={thumbnail} alt="" width="480" height="320" loading="lazy" decoding="async" />}
       <div className={styles.cardBody}>
         {thumbnail && <span className={styles.category}>{serviceCategory(service)}</span>}
@@ -22,7 +22,7 @@ function CareCard({ service, thumbnail }) {
         {service.description && <p className={styles.description}>{service.description}</p>}
         <div className={styles.cardFooter}>
           <div><strong>{formatServicePrice(service.price)}</strong><span className={styles.duration}><Clock3 size={13} aria-hidden="true" /> {service.duration_minutes} min</span></div>
-          <span className={styles.cardAction}>Réserver <ArrowUpRight size={15} aria-hidden="true" /></span>
+          <span className={styles.cardAction}>Voir le soin <ArrowUpRight size={15} aria-hidden="true" /></span>
         </div>
       </div>
     </Link>

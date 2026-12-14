@@ -3,15 +3,15 @@
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Playfair Display", Georgia, serif;
 
-  --color-teal-900: #26392e;
-  --color-teal-700: #405a46;
-  --color-teal-500: #5b795d;
-  --color-mint-100: #ecf0e5;
-  --color-surface: #f8f8f2;
-  --color-cream: #faf7ef;
+  --color-teal-900: #103d35;
+  --color-teal-700: #20584d;
+  --color-teal-500: #457661;
+  --color-mint-100: #ddece5;
+  --color-surface: #f5f9f7;
+  --color-cream: #f9fcfa;
   --color-white: #ffffff;
   --color-ink: #17342f;
-  --color-muted: #6d7e79;
+  --color-muted: #526660;
   --color-border: rgba(18, 63, 56, 0.08);
 
   --color-success: #238567;

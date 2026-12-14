@@ -49,13 +49,25 @@ export default function BookingPage() {
   const [category, setCategory] = useState(null)
   const [selectedServiceId, setSelectedServiceId] = useState('')
   const [date, setDate] = useState('')
+  const [dentists, setDentists] = useState([])
+  const [dentistId, setDentistId] = useState(() => searchParams.get('dentist') ?? '')
   const [selectedSlot, setSelectedSlot] = useState(null)
   const [step, setStep] = useState(0)
   const [patient, setPatient] = useState({ firstName: '', lastName: '', phone: '', email: '' })
   const [submitError, setSubmitError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const bookableDate = date >= getCasablancaDateKey() ? date : ''
-  const { slots, loading: slotsLoading, error: slotsError, refresh } = useAvailableSlots(selectedServiceId, bookableDate)
+  const { slots, loading: slotsLoading, error: slotsError, refresh } = useAvailableSlots(selectedServiceId, bookableDate, dentistId)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    bookingService.dentists({ signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setDentists(data)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -130,6 +142,7 @@ export default function BookingPage() {
     try {
       const response = await bookingService.create({
         service_id: Number(selectedService.id),
+        dentist_id: dentistId ? Number(dentistId) : null,
         start_at: selectedSlot.start_at,
         first_name: patient.firstName.trim(),
         last_name: patient.lastName.trim(),
@@ -286,6 +299,16 @@ export default function BookingPage() {
                       </div>
                     )}
                     <div className={styles.datePickerWrap}>
+                      <label className={styles.field}>
+                        Dentiste
+                        <select value={dentistId} onChange={(event) => {
+                          setDentistId(event.target.value)
+                          setSelectedSlot(null)
+                        }}>
+                          <option value="">Premier dentiste disponible</option>
+                          {dentists.map((dentist) => <option key={dentist.id} value={dentist.id}>{dentist.name}</option>)}
+                        </select>
+                      </label>
                       <DatePicker value={date} onChange={handleDateChange} />
                       {date && !bookableDate && <Alert tone="error">Choisissez une date à partir d’aujourd’hui.</Alert>}
                     </div>

@@ -60,6 +60,7 @@ export default function DashboardPage() {
             <StatCard label="Terminés" value={dashboard.stats.completed_today} description="Consultations achevées" icon={Clock3} />
             <StatCard label="Annulés" value={dashboard.stats.cancelled_today} description="Annulations du jour" icon={CalendarX2} />
             <StatCard label="Patients" value={dashboard.stats.total_patients} description="Dans votre répertoire" icon={UsersRound} />
+            {user?.role === 'admin' && <StatCard label="Dentistes" value={dashboard.stats.total_dentists} description="Comptes actifs" icon={UserRound} />}
           </section>
 
           <div className="workspace-dashboard-grid">

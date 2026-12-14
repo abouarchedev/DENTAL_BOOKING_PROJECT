@@ -3,11 +3,11 @@ import { Link, Navigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 
 export default function LoginPage() {
-  const { login, loading, isAuthenticated } = useAuth()
+  const { login, loading, user } = useAuth()
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  if (isAuthenticated) return <Navigate to="/admin" replace />
+  if (user) return <Navigate to={user.role === 'patient' ? '/patient' : '/admin'} replace />
 
   async function submit(event) {
     event.preventDefault()
@@ -41,7 +41,7 @@ export default function LoginPage() {
           <span>Dental Booking</span>
         </Link>
         <h1>Bienvenue</h1>
-        <p className="muted">Connectez-vous à votre espace professionnel.</p>
+        <p className="muted">Connectez-vous à votre espace.</p>
 
         <form onSubmit={submit}>
           <label className="field" style={{ marginTop: 22 }}>
@@ -57,6 +57,8 @@ export default function LoginPage() {
             {submitting ? 'Connexion…' : 'Se connecter'}
           </button>
         </form>
+        <p><Link to="/register">Créer un compte patient</Link></p>
+        <p><Link to="/forgot-password">Mot de passe oublié ?</Link></p>
       </section>
     </main>
   )

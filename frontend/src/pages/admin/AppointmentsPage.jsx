@@ -120,7 +120,7 @@ function AppointmentResults({ search, notice, setNotice }) {
           <h2 ref={heading} tabIndex={-1}>Rendez-vous</h2>
           <p>Consultez les visites planifiées et suivez les arrivées.</p>
         </div>
-        {user?.role === 'secretary' && !creating && !moveTarget ? (
+        {['secretary', 'admin'].includes(user?.role) && !creating && !moveTarget ? (
           <button type="button" className="workspace-primary-button" onClick={() => { setNotice(''); setCreating(true) }}>
             <CalendarPlus size={17} aria-hidden="true" /> Nouveau rendez-vous
           </button>

@@ -6,6 +6,7 @@ async function postPublic(path, payload) {
 }
 
 export const bookingService = {
+  dentists: (config) => api.get('/dentists', config),
   services: (config) => api.get('/services', config),
   slots: (params, config = {}) => api.get('/available-slots', { ...config, params }),
   create: (payload) => postPublic('/appointments', payload),

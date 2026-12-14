@@ -1,6 +1,10 @@
 import api, { getCsrfCookie } from './api'
 
 export const authService = {
+  async register(details) {
+    await getCsrfCookie()
+    return api.post('/register', details)
+  },
   async login(credentials) {
     await getCsrfCookie()
     return api.post('/login', credentials)

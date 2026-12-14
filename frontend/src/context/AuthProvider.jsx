@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { authService } from '../services/authService'
+import api, { getCsrfCookie } from '../services/api'
 import { AuthContext } from './AuthContext'
 
 export function AuthProvider({ children }) {
@@ -28,6 +29,22 @@ export function AuthProvider({ children }) {
     setUser(data)
   }
 
+  async function register(details) {
+    const { data } = await authService.register(details)
+    setUser(data)
+  }
+
+  async function updateProfile(profile) {
+    await getCsrfCookie()
+    const { data } = await api.patch('/me/profile', profile)
+    setUser(data)
+  }
+
+  async function changePassword(values) {
+    await getCsrfCookie()
+    await api.put('/me/password', values)
+  }
+
   async function logout() {
     try {
       await authService.logout()
@@ -39,7 +56,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading, isAuthenticated: Boolean(user) }}>
+    <AuthContext.Provider value={{ user, login, logout, register, updateProfile, changePassword, loading, isAuthenticated: Boolean(user) }}>
       {children}
     </AuthContext.Provider>
   )

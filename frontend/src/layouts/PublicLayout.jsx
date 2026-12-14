@@ -8,6 +8,7 @@ const navigation = [
   { label: 'Accueil', to: '/' },
   { label: 'Nos soins', to: '/soins' },
   { label: 'Mon rendez-vous', to: '/lookup' },
+  { label: 'Espace patient', to: '/patient' },
 ]
 const currentYear = new Date().getFullYear()
 
@@ -62,12 +63,17 @@ export default function PublicLayout() {
           <div className={styles.footerColumn}>
             <h2>Le cabinet</h2>
             <span><MapPin size={16} aria-hidden="true" /> Casablanca, Maroc</span>
-            <span><Clock3 size={16} aria-hidden="true" /> Horaires selon les disponibilités en ligne</span>
+            <Link to="/contact"><Clock3 size={16} aria-hidden="true" /> Horaires du cabinet</Link>
+            <Link to="/cabinet">À propos du cabinet</Link>
+            <Link to="/dentistes">Notre équipe</Link>
+            <Link to="/#cabinet">Questions fréquentes</Link>
           </div>
           <div className={styles.footerColumn}>
             <h2>Rendez-vous</h2>
             <Link to="/booking">Réserver <ArrowUpRight size={14} aria-hidden="true" /></Link>
             <Link to="/lookup">Suivre un rendez-vous <ArrowUpRight size={14} aria-hidden="true" /></Link>
+            <Link to="/confidentialite">Confidentialité</Link>
+            <Link to="/conditions">Conditions d’utilisation</Link>
           </div>
         </div>
         <div className={styles.footerBottom}>© {currentYear} Dental Booking</div>

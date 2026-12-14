@@ -8,8 +8,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': 'http://127.0.0.1:8000',
-      '/sanctum': 'http://127.0.0.1:8000',
+      '/api': process.env.DENTAL_DEV_API_ORIGIN || 'http://127.0.0.1:8000',
+      '/sanctum': process.env.DENTAL_DEV_API_ORIGIN || 'http://127.0.0.1:8000',
     },
   },
 })

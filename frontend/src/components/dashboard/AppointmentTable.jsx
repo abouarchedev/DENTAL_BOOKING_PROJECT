@@ -20,7 +20,8 @@ export default function AppointmentTable({
 }) {
   const [now, setNow] = useState(Date.now)
   const today = getCasablancaDateKey(new Date(now))
-  const showActions = role === 'secretary' || (role === 'dentist' && Boolean(onNoShow))
+  const administrative = role === 'secretary' || role === 'admin'
+  const showActions = administrative || (role === 'dentist' && Boolean(onNoShow))
 
   useEffect(() => {
     if (!showActions) return
@@ -44,11 +45,11 @@ export default function AppointmentTable({
           {appointments.map((item) => {
             const status = appointmentStatus(item)
             const date = getCasablancaDateKey(new Date(item.start_at))
-            const canCheckIn = role === 'secretary'
+            const canCheckIn = administrative
               && item.status === 'confirmed'
               && !item.checked_in_at
               && date === today
-            const canCancel = role === 'secretary'
+            const canCancel = administrative
               && item.status === 'confirmed'
               && !item.consultation_started_at
               && Date.parse(item.start_at) > now
