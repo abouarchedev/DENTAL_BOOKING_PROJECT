@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Resources\AppointmentResource;
 use App\Models\Appointment;
 use App\Models\Patient;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -106,6 +107,7 @@ class DashboardController extends Controller
                 'cancelled_today' => (int) ($counts['cancelled'] ?? 0),
                 'no_show_today' => (int) ($counts['no_show'] ?? 0),
                 'total_patients' => Patient::query()->count(),
+                'total_dentists' => User::where('role', 'dentist')->where('is_active', true)->count(),
             ],
             'week_activity' => $this->weekActivity($today),
             'today_appointments' => AppointmentResource::collection($todayAppointments)->resolve($request),

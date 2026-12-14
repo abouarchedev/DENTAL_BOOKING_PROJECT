@@ -17,11 +17,11 @@ class BookingService
         private readonly AvailabilityService $availability,
     ) {}
 
-    public function bookOnline(array $data): Appointment
+    public function bookOnline(array $data, ?Patient $accountPatient = null): Appointment
     {
         return $this->book(
             $data,
-            fn (): Patient => $this->resolveOnlinePatient($data),
+            fn (): Patient => $accountPatient ?? $this->resolveOnlinePatient($data),
         );
     }
 
@@ -78,6 +78,7 @@ class BookingService
     private function resolveOnlinePatient(array $data): Patient
     {
         $matches = Patient::query()
+            ->whereNull('user_id')
             ->where('phone', $data['phone'])
             ->where('first_name', $data['first_name'])
             ->where('last_name', $data['last_name'])
