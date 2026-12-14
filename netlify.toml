@@ -1,6 +1,6 @@
 [build]
   base = "frontend"
-  command = "npm run build && node scripts/netlify-redirects.mjs"
+  command = "export VITE_API_URL=/api && npm run build && node scripts/netlify-redirects.mjs"
   publish = "dist"
 
 [build.environment]
