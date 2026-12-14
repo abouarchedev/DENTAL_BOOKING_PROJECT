@@ -28,7 +28,7 @@ export default function PublicLayout() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.navInner}>
-          <Link className={styles.brand} to="/" onClick={() => setMenuOpen(false)} aria-label="Dental Booking, accueil">
+          <Link className={styles.brand} to="/" onClick={() => setMenuOpen(false)}>
             <span className={styles.brandMark}><Stethoscope size={21} aria-hidden="true" /></span>
             <span className={styles.brandCopy}><strong>Dental Booking</strong><small>Cabinet dentaire à Casablanca</small></span>
           </Link>
