@@ -84,6 +84,21 @@ class ConsultationWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_dentists_cannot_read_or_change_each_others_appointments(): void
+    {
+        $mine = $this->appointmentAt('2026-12-10 09:00', 30);
+        $unrelated = $this->appointmentAt('2026-12-10 09:30', 30);
+        $otherDentist = User::factory()->create(['role' => 'dentist', 'is_active' => true]);
+        $unrelated->update(['dentist_id' => $otherDentist->id]);
+
+        $this->actingAs($this->dentist, 'web');
+        $this->getJson('/api/appointments')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $mine->id);
+        $this->getJson("/api/appointments/{$unrelated->id}")->assertNotFound();
+        $this->getJson("/api/patients/{$unrelated->patient_id}")->assertNotFound();
+        $this->patchJson("/api/appointments/{$unrelated->id}/no-show")->assertNotFound();
+        $this->getJson('/api/admin/dashboard')->assertOk()->assertJsonPath('stats.total_patients', 1);
+    }
+
     private function appointmentAt(string $dateTime, int $duration): Appointment
     {
         $start = CarbonImmutable::parse($dateTime, 'Africa/Casablanca')->utc();
@@ -92,6 +107,7 @@ class ConsultationWorkflowTest extends TestCase
             'reference' => Str::random(32),
             'patient_id' => $patient->id,
             'service_id' => $this->service->id,
+            'dentist_id' => $this->dentist->id,
             'start_at' => $start,
             'end_at' => $start->addMinutes($duration),
             'duration_minutes' => $duration,

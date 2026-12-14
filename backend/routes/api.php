@@ -20,6 +20,12 @@ use App\Http\Controllers\DashboardController;
 
 
 Route::get('/services', [ServiceController::class, 'index']);
+Route::get('/dentists', function () {
+    return response()->json(
+        \App\Models\User::where('role', 'dentist')->where('is_active', true)
+            ->orderBy('name')->orderBy('id')->get(['id', 'name']),
+    );
+})->middleware('throttle:60,1,public-dentists');
 Route::get('/clinic/opening-hours', function () {
     return response()->json(
         \App\Models\WorkingHour::query()->orderBy('day_of_week')

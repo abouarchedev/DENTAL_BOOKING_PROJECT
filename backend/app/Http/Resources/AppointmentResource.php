@@ -37,6 +37,9 @@ class AppointmentResource extends JsonResource
             'service' => $this->whenLoaded('service', fn () =>
                 $this->service->only(['id', 'name'])
             ),
+            'dentist' => $this->whenLoaded('dentist', fn () =>
+                $this->dentist->only(['id', 'name'])
+            ),
             'notes' => $this->when(
                 $this->resource->relationLoaded('statusHistory'),
                 fn () => $this->notes,

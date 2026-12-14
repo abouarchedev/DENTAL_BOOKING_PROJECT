@@ -25,6 +25,7 @@ class StoreAppointmentRequest extends FormRequest
     {
         return [
             'service_id' => ['required', 'integer', 'min:1'],
+            'dentist_id' => ['nullable', 'integer', 'min:1'],
             'start_at' => ['required', 'date_format:Y-m-d\TH:i:sP'],
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],

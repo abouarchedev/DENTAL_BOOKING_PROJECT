@@ -20,7 +20,7 @@ class ConsultationController extends Controller
     {
         $dentistId = $request->user()->id;
 
-        return $this->apply($appointment, function (Appointment $locked) use ($dentistId): void {
+        return $this->apply($appointment, $dentistId, function (Appointment $locked) use ($dentistId): void {
             abort_if($locked->checked_in_at === null, 409, 'Le patient n’est pas encore arrivé.');
 
             if ($locked->consultation_started_at !== null) {
@@ -58,7 +58,7 @@ class ConsultationController extends Controller
     {
         $dentistId = $request->user()->id;
 
-        return $this->apply($appointment, function (Appointment $locked) use ($dentistId): void {
+        return $this->apply($appointment, $dentistId, function (Appointment $locked) use ($dentistId): void {
             abort_if(
                 $locked->consultation_started_at === null,
                 409,
@@ -82,7 +82,7 @@ class ConsultationController extends Controller
     {
         $dentistId = $request->user()->id;
 
-        return $this->apply($appointment, function (Appointment $locked) use ($dentistId): void {
+        return $this->apply($appointment, $dentistId, function (Appointment $locked) use ($dentistId): void {
             abort_if(
                 $locked->checked_in_at !== null || $locked->start_at->gt(CarbonImmutable::now('UTC')),
                 409,
@@ -100,12 +100,12 @@ class ConsultationController extends Controller
         });
     }
 
-    private function apply(Appointment $appointment, Closure $operation): AppointmentResource
+    private function apply(Appointment $appointment, int $dentistId, Closure $operation): AppointmentResource
     {
-        $updated = DB::transaction(function () use ($appointment, $operation): Appointment {
+        $updated = DB::transaction(function () use ($appointment, $dentistId, $operation): Appointment {
             $this->booking->lockSchedule();
 
-            $locked = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
+            $locked = Appointment::query()->where('dentist_id', $dentistId)->lockForUpdate()->findOrFail($appointment->id);
 
             abort_unless($locked->status === 'confirmed', 409, 'Ce rendez-vous n’est pas confirmé.');
 

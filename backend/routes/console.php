@@ -2,8 +2,11 @@
 
 use Illuminate\Foundation\Inspiring;
 use App\Models\User;
+use App\Models\Appointment;
+use App\Services\BookingService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
@@ -31,3 +34,17 @@ Artisan::command('dental:create-admin {email} {name}', function (): int {
 
     return 0;
 })->purpose('Provision an administrator from a trusted server shell');
+
+Artisan::command('dental:assign-legacy-appointment {appointment} {dentist}', function (BookingService $booking): int {
+    DB::transaction(function () use ($booking): void {
+        $booking->lockSchedule();
+        $dentist = User::where('role', 'dentist')->where('is_active', true)->findOrFail($this->argument('dentist'));
+        $appointment = Appointment::whereNull('dentist_id')->lockForUpdate()->findOrFail($this->argument('appointment'));
+        $appointment->dentist()->associate($dentist);
+        $appointment->save();
+    }, 3);
+
+    $this->info('Dentiste associé au rendez-vous.');
+
+    return 0;
+})->purpose('Assign a verified dentist to an unassigned legacy appointment');

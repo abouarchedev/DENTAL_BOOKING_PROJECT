@@ -23,6 +23,9 @@ class PatientController extends Controller
         ]);
 
         $query = Patient::query()->orderByDesc('id');
+        if ($request->user()->role === 'dentist') {
+            $query->whereHas('appointments', fn ($appointments) => $appointments->visibleTo($request->user()));
+        }
 
         if (isset($filters['phone'])) {
             $query->where('phone', $filters['phone']);
@@ -38,8 +41,12 @@ class PatientController extends Controller
         return response()->json($patient, 201);
     }
 
-    public function show(Patient $patient): JsonResponse
+    public function show(Request $request, Patient $patient): JsonResponse
     {
+        if ($request->user()->role === 'dentist') {
+            abort_unless($patient->appointments()->visibleTo($request->user())->exists(), 404);
+        }
+
         return response()->json($patient);
     }
 

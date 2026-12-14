@@ -28,10 +28,12 @@ class AppointmentController extends Controller
             ? $user->patient()->firstOrFail()
             : null;
         $appointment = $booking->bookOnline($request->validated(), $patient);
+        $appointment->load('dentist:id,name');
 
         return response()->json([
             'reference' => $appointment->reference,
             'status' => $appointment->status,
+            'dentist' => $appointment->dentist->only(['id', 'name']),
             'start_at' => $appointment->start_at
                 ->setTimezone('Africa/Casablanca')->toIso8601String(),
             'end_at' => $appointment->end_at
@@ -135,6 +137,7 @@ private function findPublicAppointment(array $data, bool $lock = false): ?Appoin
     ]);
 
     $query = Appointment::query()
+        ->visibleTo($request->user())
         ->with(['patient:id,first_name,last_name,phone', 'service:id,name'])
         ->orderBy('start_at')
         ->orderBy('id');
@@ -177,8 +180,9 @@ private function findPublicAppointment(array $data, bool $lock = false): ?Appoin
     );
 }
 
-public function show(Appointment $appointment): AppointmentResource
+public function show(Request $request, Appointment $appointment): AppointmentResource
 {
+    abort_unless(Appointment::visibleTo($request->user())->whereKey($appointment->id)->exists(), 404);
     $appointment->load([
         'patient:id,first_name,last_name,phone',
         'service:id,name',

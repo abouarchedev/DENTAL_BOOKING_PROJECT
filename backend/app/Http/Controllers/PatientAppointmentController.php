@@ -18,7 +18,7 @@ class PatientAppointmentController extends Controller
 
         return AppointmentResource::collection(
             $patient->appointments()
-                ->with('service:id,name')
+                ->with(['service:id,name', 'dentist:id,name'])
                 ->withExists([
                     'changeRequests as has_pending_change' => fn (Builder $query) => $query->where('status', 'pending'),
                 ])

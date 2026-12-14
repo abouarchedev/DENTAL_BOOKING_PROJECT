@@ -42,6 +42,14 @@ class BookingService
         return DB::transaction(function () use ($data, $start, $resolvePatient, $staff): Appointment {
             $this->lockSchedule();
 
+            $dentist = User::query()
+                ->where('role', 'dentist')
+                ->where('is_active', true)
+                ->when(isset($data['dentist_id']), fn ($query) => $query->whereKey($data['dentist_id']))
+                ->orderBy('id')
+                ->first(['id']);
+            abort_if($dentist === null, 409, 'Aucun dentiste disponible pour cette réservation.');
+
             $service = Service::query()
                 ->where('is_active', true)
                 ->findOrFail($data['service_id']);
@@ -57,6 +65,7 @@ class BookingService
                 'reference' => Str::random(32),
                 'patient_id' => $patient->id,
                 'service_id' => $service->id,
+                'dentist_id' => $dentist->id,
                 'created_by' => $staff?->id,
                 'start_at' => $start->utc(),
                 'end_at' => CarbonImmutable::parse($slot['end_at'])->utc(),

@@ -6,18 +6,20 @@ use App\Models\Appointment;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class WaitingRoomController extends Controller
 {
     private const TIMEZONE = 'Africa/Casablanca';
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         $now = CarbonImmutable::now(self::TIMEZONE);
         $startOfDay = $now->startOfDay();
         $endOfDay = $startOfDay->addDay();
 
         $present = Appointment::query()
+            ->visibleTo($request->user())
             ->where('status', 'confirmed')
             ->whereNotNull('checked_in_at')
             ->whereNull('consultation_ended_at')
