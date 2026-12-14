@@ -1,0 +1,9 @@
+.env*
+vendor
+node_modules
+database/*.sqlite*
+storage/app/*
+storage/framework/*
+storage/logs/*
+bootstrap/cache/*.php
+.phpunit.result.cache
