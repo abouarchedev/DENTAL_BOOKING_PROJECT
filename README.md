@@ -1,4 +1,4 @@
-<img src="frontend/public/favicon.svg" width="52" height="52" alt="Dental Booking">
+![Dental Booking — Laravel 13 · Sanctum · React · Vite](readme-cover.svg)
 
 # Dental Booking
 
@@ -123,3 +123,5 @@ Captures de Chromium avec données fictives.
 - [Ferasse Berkaoui](https://github.com/ferassebrk-commit)
 
 Les images du site proviennent des [assets déjà suivis par le projet](frontend/public/clinic/). Leur provenance et les droits de publication restent à confirmer avant un lancement public.
+
+[Document de conception et guide illustré du projet](CONCEPTION.md) · [Aperçu de la réservation](readme-preview.jpeg)

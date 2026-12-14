@@ -14,6 +14,7 @@
 1. Link the repository and use the root `netlify.toml`. Set `RAILWAY_API_ORIGIN` to the Laravel HTTPS origin. Leave `VITE_API_URL` unset or set it to `/api`. These values contain no credentials.
 2. Deploy and open a nested route directly. Confirm that `/api/services` serves JSON, `/sanctum/csrf-cookie` sets cookies on the frontend host, and login, reload, logout and appointment creation work from the public URL.
 3. Keep secrets and database access on Railway. Keep session and cache state in the database so containers can be replaced.
+   Pull request previews can build without `RAILWAY_API_ORIGIN`. Those previews serve the frontend and return an explicit API error. To test booking or login in a preview, configure `RAILWAY_API_ORIGIN` for the Deploy Previews scope with a separate Laravel test service.
 4. Before public launch, replace the demonstration legal copy, confirm the clinic's contact details and image rights, and verify the production mail provider with a reset-link test.
 
 Use the [Railway build configuration](https://docs.railway.com/builds/build-configuration) and [Netlify proxy documentation](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/) when configuring service paths and routing.

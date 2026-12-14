@@ -26,6 +26,9 @@ jobs:
       - run: npm run build
       - run: node scripts/netlify-redirects.mjs
         env:
+          CONTEXT: deploy-preview
+      - run: node scripts/netlify-redirects.mjs
+        env:
           RAILWAY_API_ORIGIN: https://api.example.test
 
   backend:
