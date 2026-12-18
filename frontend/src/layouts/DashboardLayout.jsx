@@ -115,7 +115,7 @@ export default function DashboardLayout() {
           )}
           <div className="workspace-user">
             <span className="workspace-role">{roleLabel(user?.role)}</span>
-            <span className="workspace-user-avatar" aria-hidden="true">{(user?.name || 'U').slice(0, 1)}</span>
+            <NavLink className="workspace-user-avatar" to="/profile" aria-label="Mon profil">{(user?.name || 'U').slice(0, 1)}</NavLink>
             <NavLink className="workspace-user-name" to="/profile">{user?.name || 'Mon profil'}</NavLink>
             <button className="workspace-logout" type="button" aria-label="Se déconnecter" title="Se déconnecter" disabled={loggingOut} onClick={handleLogout}>
               <LogOut size={18} />

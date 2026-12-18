@@ -10,6 +10,15 @@ async function capture(page, name) {
   await page.screenshot({ path: `${screenshots}/${name}.jpg`, fullPage: true, quality: 80 })
 }
 
+async function verifyBookingWidths(page) {
+  const original = page.viewportSize()
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+  if (original) await page.setViewportSize(original)
+}
+
 test('public navigation and responsive homepage', async ({ page }) => {
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 950 })
@@ -53,6 +62,8 @@ test('guest can confirm a booking directly from the homepage', async ({ page }) 
   await form.getByLabel('Téléphone').fill('+212612345679')
   await form.getByRole('button', { name: 'Confirmer le rendez-vous' }).click()
   await expect(page).toHaveURL(/\/booking-confirmation$/)
+  await expect(page.getByRole('heading', { name: 'Votre rendez-vous est réservé.' })).toBeVisible()
+  await verifyBookingWidths(page)
 })
 
 test('patient registers, books and views the appointment after signing in again', async ({ page }) => {
@@ -93,6 +104,7 @@ test('patient registers, books and views the appointment after signing in again'
 
   await page.goto('/patient')
   await expect(page.getByText('Consultation dentaire', { exact: true })).toBeVisible()
+  await verifyBookingWidths(page)
   await capture(page, 'patient-dashboard')
   await page.getByRole('button', { name: 'Se déconnecter' }).click()
   await expect(page).toHaveURL(/\/login$/)

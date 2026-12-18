@@ -150,3 +150,10 @@
   .heroInner { grid-template-columns: minmax(0, 1fr); padding-block: 22px 40px; }
   .hero h1 { font-size: clamp(3rem, 11vw, 5.1rem); }
 }
+
+@media (max-width: 420px) {
+  .bookingCard { padding: 18px 15px; }
+  .bookingFields input, .bookingFields select { font-size: 16px; }
+  .bookingFields label { font-size: .8rem; }
+  .bookingRow { gap: 8px; }
+}

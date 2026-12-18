@@ -52,7 +52,7 @@ export default function PatientPage() {
 
   return (
     <main className="auth-page">
-      <section className="auth-card">
+      <section className="auth-card patient-portal">
         <h1>Mes rendez-vous</h1>
         <p><Link to="/profile">{user.name} · Mon profil</Link></p>
         <p><Link className="btn btn-primary" to="/booking">Réserver un rendez-vous</Link></p>
@@ -60,9 +60,9 @@ export default function PatientPage() {
         {!error && !result && <p role="status">Chargement des rendez-vous…</p>}
         {result?.data.length === 0 && <p>Vous n’avez aucun rendez-vous.</p>}
         {result?.data.length > 0 && (
-          <ul>
+          <ul className="patient-appointment-list">
             {result.data.map((appointment) => (
-              <li key={appointment.id}>
+              <li key={appointment.id} className="patient-appointment">
                 <strong>{appointment.service.name}</strong>
                 {' · '}{appointmentDate.format(new Date(appointment.start_at))}
                 {' · '}{statusLabel(appointmentStatus(appointment))}
