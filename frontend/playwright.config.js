@@ -39,6 +39,6 @@ export default defineConfig({
   use: { baseURL: frontend, reducedMotion: 'reduce' },
   webServer: [
     { command: 'php artisan serve --host=127.0.0.1 --port=18080', cwd: '../backend', url: `${backend}/up` },
-    { command: 'npm run dev -- --port 15173', url: frontend },
+    { command: 'npm run dev -- --port 15173 --bypass-lock', url: frontend },
   ],
 })

@@ -38,7 +38,7 @@ export default function PublicLayout() {
             ))}
           </nav>
           <div className={styles.navActions}>
-            <Link className={`btn btn-primary ${styles.navCta}`} to="/booking">Réserver <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            <Link className={`btn btn-primary ${styles.navCta}`} to="/#reservation">Réserver <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
           <button className={styles.menuButton} type="button" aria-expanded={menuOpen} aria-controls="public-mobile-navigation"
             aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setMenuOpen((open) => !open)}>

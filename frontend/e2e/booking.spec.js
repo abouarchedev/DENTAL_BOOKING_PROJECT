@@ -13,7 +13,7 @@ async function capture(page, name) {
 test('public navigation and responsive homepage', async ({ page }) => {
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 950 })
-    await page.goto('/')
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
     await expect(page.getByRole('heading', { name: /Le soin commence/ })).toBeVisible()
     await expect(page.locator('#hero-service option').nth(1)).toBeAttached()
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
@@ -35,6 +35,24 @@ test('public navigation and responsive homepage', async ({ page }) => {
   await capture(page, 'services')
   await page.goto('/page-inconnue')
   await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()
+})
+
+test('guest can confirm a booking directly from the homepage', async ({ page }) => {
+  await page.goto('/')
+  const form = page.getByRole('form', { name: 'Prendre rendez-vous' })
+  await expect(form.getByLabel('Téléphone')).toBeVisible()
+  await form.getByLabel('Soin souhaité').selectOption({ label: 'Consultation dentaire' })
+  await form.getByRole('combobox', { name: 'Dentiste', exact: true }).selectOption({ index: 1 })
+  const date = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date(Date.now() + 3 * 86400000))
+  await form.getByLabel('Date du rendez-vous').fill(date)
+  await form.getByRole('combobox', { name: 'Heure', exact: true }).selectOption({ index: 1 })
+  await form.getByLabel('Prénom').fill('Aya')
+  await form.getByLabel('Nom', { exact: true }).fill('Démo')
+  await form.getByLabel('Téléphone').fill('+212612345679')
+  await form.getByRole('button', { name: 'Confirmer le rendez-vous' }).click()
+  await expect(page).toHaveURL(/\/booking-confirmation$/)
 })
 
 test('patient registers, books and views the appointment after signing in again', async ({ page }) => {
